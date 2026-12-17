@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15171d" />
+    <title>访谈追踪看板</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="survey-analysis.css" />
+  </head>
+  <body>
+    <div class="brand-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><h1>访谈追踪看板</h1></div>
+        <div class="workspace-switcher"><span class="workspace-dot"></span><span>访谈工作台</span><span class="chevron">⌄</span></div>
+        <nav class="nav-list" aria-label="主导航">
+          <button class="nav-item active" data-view="overview" type="button"><span class="nav-icon">⌂</span><span>概览</span></button>
+          <button class="nav-item" data-view="users" type="button"><span class="nav-icon">▤</span><span>用户记录</span><span class="nav-count">0</span></button>
+          <button class="nav-item" data-view="tasks" type="button"><span class="nav-icon">◌</span><span>访谈任务</span><span class="nav-count">0</span></button>
+          <button class="nav-item" data-view="analysis" type="button"><span class="nav-icon">▥</span><span>分析看板</span></button>
+          <button class="nav-item" data-view="surveys" type="button"><span class="nav-icon">◫</span><span>问卷目录</span></button>
+        </nav>
+      </aside>
+
+      <main class="main-column">
+        <header class="topbar">
+          <div class="breadcrumb"><span>用户研究</span><span class="slash">/</span><strong>访谈管理台</strong></div>
+          <div class="top-actions">
+            <button class="button button-primary" id="openAnalysis" type="button">打开分析看板 <span>↗</span></button>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="connection-notice" id="wjxConnectionNotice" role="status"><span class="sync-dot"></span><strong id="wjxConnectionTitle">本地演示</strong><span id="wjxConnectionDetail">全部为虚构答卷 · 修改保存在当前浏览器</span></div>
+
+          <section class="stats" id="stats"></section>
+
+          <section class="toolbar">
+            <div class="toolbar-title"><span class="filter-icon">≡</span><strong>筛选记录</strong><button class="button button-small button-ghost" id="resetFilters" type="button">重置筛选</button></div>
+            <label>问卷
+              <select id="surveyFilter"><option value="">全部问卷</option></select>
+            </label>
+            <label>跟进状态
+              <select id="statusFilter"><option value="">全部状态</option></select>
+            </label>
+            <label>访谈方向
+              <select id="directionFilter"><option value="">全部方向</option></select>
+            </label>
+            <label>访谈意愿
+              <select id="willingnessFilter"><option value="">全部访谈意愿</option><option value="是">愿意</option><option value="否">暂不愿意</option><option value="未识别">未识别</option></select>
+            </label>
+            <label>接收人
+              <select id="assigneeFilter"><option value="">全部接收人</option><option value="__unassigned__">未指派</option></select>
+            </label>
+          </section>
+
+          <section class="workspace">
+            <div class="list-panel">
+              <div class="panel-heading">
+                <div><div class="panel-title-row"><h2>用户记录</h2><span class="subtle" id="dataSourceLabel">模拟问卷</span></div><span class="subtle" id="resultCount"></span></div>
+                <div class="panel-actions"><button class="button button-small button-ghost" id="exportButton" type="button">导出</button><span class="badge badge-muted" id="dataSourceBadge">本地快照</span></div>
+              </div>
+              <div class="table-wrap">
+                <table class="record-table">
+                  <thead><tr><th>序号</th><th>购买计划</th><th>联系方式</th><th>主要设备</th><th>访谈方向</th><th>当前状态</th><th>接收人</th></tr></thead>
+                  <tbody id="recordRows"></tbody>
+                </table>
+              </div>
+              <div class="table-footer"><span>合成数据 · 无真实受访者</span><span>唯一键：问卷 ID + 答卷序号</span></div>
+            </div>
+
+          </section>
+
+          <section class="analysis" id="analysisSection">
+            <div class="section-heading"><div><p class="eyebrow">当前样本</p><h2>问卷与访谈量化分析</h2></div><span class="subtle">问卷原答与访谈结论分别统计</span></div>
+            <div class="analysis-grid legacy-questionnaire-summary" id="presaleAnalysisGrid"><div class="chart-card" id="channelChart"></div><div class="chart-card" id="planChart"></div><div class="chart-card" id="deviceChart"></div></div>
+            <div class="analysis-grid questionnaire-decisions legacy-questionnaire-summary" id="presaleDecisionGrid"><div class="chart-card" id="obstacleChart"></div><div class="chart-card" id="appealChart"></div><div class="chart-card" id="alternativeChart"></div></div>
+            <section class="raw-analysis-section" aria-labelledby="rawAnalysisTitle">
+              <div class="analysis-subheading"><div><p class="eyebrow">原始答卷</p><h3 id="rawAnalysisTitle">原始问题 / 原始答案量化</h3></div><span class="subtle" id="rawAnalysisScope">按当前问卷与筛选条件统计</span></div>
+              <div id="rawQuestionAnalysis"></div>
+            </section>
+            <div class="interview-analysis" id="interviewMetrics"></div>
+          </section>
+          <section class="survey-catalog" id="surveyCatalogSection">
+            <div class="section-heading"><div><p class="eyebrow">数据源范围</p><h2>问卷目录</h2></div><span class="subtle">两组独立样本</span></div>
+            <div class="survey-grid" id="surveyCatalog"></div>
+          </section>
+          <footer class="footer-note" id="wjxSourceFooter">演示数据在浏览器生成，无需登录。</footer>
+        </div>
+      </main>
+    </div>
+    <div class="record-overlay" id="recordOverlay" hidden>
+      <div class="record-backdrop" data-close-detail aria-hidden="true"></div>
+      <div class="record-stage">
+        <button class="record-preview record-preview-prev" type="button" data-navigate-record="-1" aria-label="上一条记录"></button>
+        <div class="record-center">
+          <button class="record-arrow record-arrow-prev" type="button" data-navigate-record="-1" aria-label="上一条记录">‹</button>
+          <aside class="detail-panel" id="detailPanel" role="dialog" aria-modal="true" aria-label="用户记录详情" tabindex="-1"></aside>
+          <button class="record-arrow record-arrow-next" type="button" data-navigate-record="1" aria-label="下一条记录">›</button>
+        </div>
+        <button class="record-preview record-preview-next" type="button" data-navigate-record="1" aria-label="下一条记录"></button>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <datalist id="assigneeSuggestions"></datalist>
+    <script src="data.js"></script>
+    <script src="survey-analysis.js"></script>
+    <script src="interview-schema.js"></script>
+    <script src="transcript.js"></script>
+    <script src="transcript-file.js"></script>
+    <script src="state.js"></script>
+    <script src="interview-card.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
